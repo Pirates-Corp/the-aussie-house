@@ -3,12 +3,19 @@ import type { MetaFunction } from "@remix-run/node";
 import Layout from "../components/Layout/Layout";
 import styles from "./about.module.scss";
 import * as Lucide from "lucide-react";
+import { motion } from "motion/react";
+import {
+  Reveal,
+  RevealGroup,
+  RevealItem,
+  fadeUp,
+} from "../components/Motion/Motion";
 const { Heart, Users, Compass } = Lucide;
 
 export const meta: MetaFunction = () => {
   return [
     { title: "About Us | The Aussie House Mahabalipuram" },
-    { name: "description", content: "Discover the story of The Aussie House Mahabalipuram. Learn about Robinson's 25+ years of hospitality expertise and our unique fusion of Australian beach lifestyle & local Indian heritage." },
+    { name: "description", content: "Discover the story of The Aussie House Mahabalipuram. Meet our founder Gokul and discover our unique fusion of Australian beach lifestyle & local Indian heritage." },
   ];
 };
 
@@ -17,17 +24,17 @@ export default function About() {
     <Layout>
       {/* HERO SECTION */}
       <section className={styles.aboutHero}>
-        <div className="container">
-          <h1>About The Aussie House</h1>
-          <p>Where relaxed Australian beach lifestyle meets authentic coastal Indian hospitality.</p>
-        </div>
+        <RevealGroup className="container" onMount stagger={0.15} delay={0.1}>
+          <motion.h1 variants={fadeUp}>About The Aussie House</motion.h1>
+          <motion.p variants={fadeUp}>Where relaxed Australian beach lifestyle meets authentic coastal Indian hospitality.</motion.p>
+        </RevealGroup>
       </section>
 
       {/* OUR STORY SECTION */}
       <section className={`section-padding ${styles.storySection}`}>
         <div className="container">
           <div className="grid-2">
-            <div className={styles.storyContent}>
+            <Reveal preset="left" className={styles.storyContent}>
               <span>🇦🇺 Fusion Hospitality</span>
               <h2>Our Story</h2>
               <p className={styles.leadParagraph}>
@@ -43,13 +50,14 @@ export default function About() {
                 experience. From heritage sightseeing tours to active beachside relaxation and surfing, we welcome you to unwinding 
                 in premium yet affordable style.
               </p>
-            </div>
-            <div className={styles.storyImageWrapper}>
-              <img 
-                src="https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?auto=format&fit=crop&w=800&q=80" 
-                alt="Cozy Beach House Exterior Aussie House" 
+            </Reveal>
+            <Reveal preset="right" delay={0.1} className={styles.storyImageWrapper}>
+              <img
+                src="/assets/imgs/gallery/featured/exterior-front-signage.webp"
+                alt="Front of The Aussie House Mahabalipuram, with the Rooms & Swimming Pool sign and balconies"
+                style={{ objectPosition: "center 68%" }}
               />
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -57,58 +65,60 @@ export default function About() {
       {/* MEET THE FOUNDER FEATURE */}
       <section className={`section-padding ${styles.founderDetailSection}`}>
         <div className="container">
-          <div className={styles.founderDetailCard}>
+          <Reveal className={styles.founderDetailCard}>
             <div className={styles.founderGrid}>
-              <div className={styles.founderImageCol}>
+              <Reveal preset="scaleIn" delay={0.15} className={styles.founderImageCol}>
                 <img 
-                  src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=400&h=550&q=80" 
-                  alt="Robinson Host of Aussie House" 
+                  src="/assets/imgs/founder/gokul.webp" 
+                  alt="Gokul, Founder of The Aussie House" 
                   className={styles.founderDetailImg}
                 />
-                <h3 className={styles.founderName}>Robinson</h3>
-                <span className={styles.founderRole}>Founder & Senior Host</span>
-              </div>
+                <h3 className={styles.founderName}>Gokul</h3>
+                <span className={styles.founderRole}>Founder & Visionary</span>
+              </Reveal>
               
-              <div className={styles.founderBio}>
-                <span>👨‍💼 25+ Years of Dedicated Service</span>
-                <h3>Behind the Hospitality</h3>
+              <Reveal preset="right" delay={0.25} className={styles.founderBio}>
+                <span>✈️ Traveller, Banker & Hospitality Enthusiast</span>
+                <h3>The Vision Behind The Aussie House</h3>
                 <p>
-                  Hosted by Robinson, a dedicated hospitality professional with more than 25 years of guest service experience, 
-                  The Aussie House is globally known for personalized care, friendly local guidance, and a home-like environment 
-                  where guests feel completely safe and comfortable.
+                  Mr Gokul is a charming person and the rationale behind this whole concept. He was born and raised in this
+                  beautiful, historic coastal tourist town. A frequent traveller who has flown to various countries, he got the
+                  idea for The Aussie House from his own travel experiences.
                 </p>
                 <p>
-                  Robinson personally oversees every single aspect of your stay. From checking the hygiene of your bedding to 
-                  guiding you through the town's historical monuments, Robinson's passion is to create memorable experiences and 
-                  lasting connections with every guest who walks through our doors.
+                  This place was once abandoned, infertile ground. Nevertheless, his vision was to transform it from a wasteland
+                  into a beautiful, serene place, and that is how this Australian-themed boutique hotel was built. Today, people
+                  passing by the hotel stop to take a picture.
                 </p>
                 <p>
-                  "For me, hospitality is not a business; it's about sharing the beautiful tranquility of our coastline, sharing stories, 
-                  and ensuring that every traveler experiences Mahabalipuram as a beloved guest, rather than just a tourist."
+                  Whilst he is a banking professional, he is also keen on hospitality. His vision was to build budget-friendly
+                  accommodation while providing a high standard of service with the Aussie spirit. This beautiful hotel certainly
+                  adds value to the town, alongside its historical monuments and statues.
                 </p>
                 <div className={styles.signature}>
-                  Robinson
+                  Gokul
                   <span>Founder, The Aussie House Resort</span>
                 </div>
-              </div>
+              </Reveal>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* PERFECT FOR EVERY OCCASION (6 CARD GRID) */}
       <section className="section-padding" style={{ backgroundColor: 'var(--color-light)' }}>
         <div className="container">
-          <div className={styles.occasionsHeader}>
+          <Reveal className={styles.occasionsHeader}>
             <h2 className="center">Perfect For Every Occasion</h2>
             <p>
               Whether you are here to explore ancient monuments, catch ocean waves, or work in peace, 
               we tailor our homestay experience to your custom lifestyle needs.
             </p>
-          </div>
+          </Reveal>
 
-          <div className={styles.occasionsGrid}>
+          <RevealGroup className={styles.occasionsGrid}>
             {/* 1. Romantic Getaway */}
+            <RevealItem fill>
             <div className={styles.occasionCard}>
               <div className={styles.occasionImage}>
                 <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=500&q=80" alt="Romantic Getaway Aussie House" />
@@ -119,8 +129,10 @@ export default function About() {
                 <p>Celebrate your love with private beach moments, sunset views from our terrace, and intimate dining experiences near scenic coastlines.</p>
               </div>
             </div>
+            </RevealItem>
 
             {/* 2. Family Vacation */}
+            <RevealItem fill>
             <div className={styles.occasionCard}>
               <div className={styles.occasionImage}>
                 <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=500&q=80" alt="Family Vacation Aussie House" />
@@ -131,8 +143,10 @@ export default function About() {
                 <p>Create lasting memories with spacious accommodations, safe family-friendly beaches, and easy access to local historical monuments.</p>
               </div>
             </div>
+            </RevealItem>
 
             {/* 3. Solo Traveler */}
+            <RevealItem fill>
             <div className={styles.occasionCard}>
               <div className={styles.occasionImage}>
                 <img src="https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?auto=format&fit=crop&w=500&q=80" alt="Solo Traveler Aussie House" />
@@ -143,8 +157,10 @@ export default function About() {
                 <p>Enjoy peaceful solitude with safe, welcoming rooms, personalized host tips, and a warm community perfect for relaxation.</p>
               </div>
             </div>
+            </RevealItem>
 
             {/* 4. Digital Nomad */}
+            <RevealItem fill>
             <div className={styles.occasionCard}>
               <div className={styles.occasionImage}>
                 <img src="https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=500&q=80" alt="Digital Nomad Aussie House" />
@@ -155,8 +171,10 @@ export default function About() {
                 <p>Work-friendly rooms equipped with high-speed fiber WiFi, comfortable desk spaces, and inspiring beach settings for remote work.</p>
               </div>
             </div>
+            </RevealItem>
 
             {/* 5. Heritage Seeker */}
+            <RevealItem fill>
             <div className={styles.occasionCard}>
               <div className={styles.occasionImage}>
                 <img src="https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=500&q=80" alt="Heritage Seeker Aussie House" />
@@ -167,8 +185,10 @@ export default function About() {
                 <p>Explore UNESCO temples, rock architecture, and local cultural landmarks with expert guidance and tips from our founder.</p>
               </div>
             </div>
+            </RevealItem>
 
             {/* 6. Beach Holiday */}
+            <RevealItem fill>
             <div className={styles.occasionCard}>
               <div className={styles.occasionImage}>
                 <img src="https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=500&q=80" alt="Beach Holiday Aussie House" />
@@ -179,13 +199,14 @@ export default function About() {
                 <p>Immerse yourself in coastal bliss with quick proximity to surfing cafes, active water sports, seaside strolls, and sunsets.</p>
               </div>
             </div>
-          </div>
+            </RevealItem>
+          </RevealGroup>
         </div>
       </section>
 
       {/* BOOK STAY CTA SECTION */}
       <section className={`section-padding ${styles.aboutCta}`}>
-        <div className="container">
+        <Reveal preset="scaleIn" className="container">
           <h2>Reserve Your Room Today</h2>
           <p>
             Experience a peaceful beach stay with comfortable rooms, friendly Aussie-themed hospitality, 
@@ -194,7 +215,7 @@ export default function About() {
           <a href="/#booking-section" className="btn btn-outline-white">
             View Booking Channels
           </a>
-        </div>
+        </Reveal>
       </section>
     </Layout>
   );

@@ -2,6 +2,9 @@ import { useState, useCallback, useMemo, useEffect } from "react";
 import type { MetaFunction } from "@remix-run/node";
 import Layout from "../components/Layout/Layout";
 import styles from "./gallery.module.scss";
+import { AnimatePresence, motion, type Variants } from "motion/react";
+import { EASE_OUT, Reveal, fadeUp } from "../components/Motion/Motion";
+import { FEATURED_IMAGES } from "../data/featuredImages";
 
 export const meta: MetaFunction = () => {
   return [
@@ -15,8 +18,10 @@ export const meta: MetaFunction = () => {
 };
 
 interface GalleryImage {
-  id: number;
+  id: string;
   src: string;
+  /* smaller file for the grid; falls back to src */
+  thumb: string;
   alt: string;
 }
 
@@ -31,17 +36,55 @@ const AVAILABLE_IMAGES = [
   51, 52, 53, 54, 55, 56, 57,
 ];
 
-const GALLERY_IMAGES: GalleryImage[] = AVAILABLE_IMAGES.map((imageNo) => ({
-  id: imageNo,
-  src: `/assets/imgs/gallery/originalImage/house-${imageNo}.webp`,
-  alt: `The Aussie House Property View ${imageNo}`,
-}));
+// Featured photos first, then the original property set
+const GALLERY_IMAGES: GalleryImage[] = [
+  ...FEATURED_IMAGES.map((img) => ({
+    id: img.slug,
+    src: img.src,
+    thumb: img.thumb,
+    alt: `${img.title} at The Aussie House Mahabalipuram: ${img.caption}`,
+  })),
+  ...AVAILABLE_IMAGES.map((imageNo) => {
+    const src = `/assets/imgs/gallery/originalImage/house-${imageNo}.webp`;
+    return {
+      id: `house-${imageNo}`,
+      src,
+      thumb: src,
+      alt: `The Aussie House Property View ${imageNo}`,
+    };
+  }),
+];
+
+// Lightbox image swap: slides in the direction of travel (0 = opened from grid)
+const lightboxSlide: Variants = {
+  enter: (dir: number) => ({
+    x: dir * 80,
+    opacity: 0,
+    scale: dir === 0 ? 0.96 : 1,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+    scale: 1,
+    transition: { duration: 0.45, ease: EASE_OUT },
+  },
+  exit: (dir: number) => ({
+    x: dir * -80,
+    opacity: 0,
+    transition: { duration: 0.25, ease: [0.4, 0, 1, 1] },
+  }),
+};
+
+const SWIPE_DISTANCE = 80;
+const SWIPE_VELOCITY = 500;
 
 export default function Gallery() {
   const [zoomedSrc, setZoomedSrc] = useState<string | null>(null);
   const [videoModalOpen, setVideoModalOpen] = useState(false);
+  const [direction, setDirection] = useState(0);
 
   const openModal = useCallback((src: string) => {
+    setDirection(0);
     setZoomedSrc(src);
   }, []);
 
@@ -56,6 +99,7 @@ export default function Gallery() {
 
     const next = GALLERY_IMAGES[(idx + 1) % GALLERY_IMAGES.length];
 
+    setDirection(1);
     setZoomedSrc(next.src);
   }, [zoomedSrc]);
 
@@ -67,6 +111,7 @@ export default function Gallery() {
     const prev =
       GALLERY_IMAGES[(idx - 1 + GALLERY_IMAGES.length) % GALLERY_IMAGES.length];
 
+    setDirection(-1);
     setZoomedSrc(prev.src);
   }, [zoomedSrc]);
 
@@ -98,8 +143,11 @@ export default function Gallery() {
     <Layout>
       {/* HERO */}
       <section className={styles.hero}>
-        <video
+        <motion.video
           className={styles.heroVideo}
+          initial={{ scale: 1.12 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 2.4, ease: EASE_OUT }}
           autoPlay
           muted
           loop
@@ -111,20 +159,29 @@ export default function Gallery() {
             src="/assets/videos/originalVideos/gallery-heroTeaser.mp4"
             type="video/mp4"
           />
-        </video>
+        </motion.video>
 
         <div className={styles.heroOverlay} />
 
-        <div className={styles.heroContent}>
-          <span className={styles.badge}>🇦🇺 Visual Heritage Tour</span>
+        <motion.div
+          className={styles.heroContent}
+          initial="hidden"
+          animate="show"
+          variants={{
+            hidden: {},
+            show: { transition: { staggerChildren: 0.14, delayChildren: 0.2 } },
+          }}
+        >
+          <motion.span className={styles.badge} variants={fadeUp}>🇦🇺 Visual Heritage Tour</motion.span>
 
-          <h1>Our Gallery</h1>
+          <motion.h1 variants={fadeUp}>Our Gallery</motion.h1>
 
-          <p>
+          <motion.p variants={fadeUp}>
             Explore the beautifully designed spaces, luxury beachside rooms, and
             warm coastal interiors of The Aussie House Mahabalipuram.
-          </p>
+          </motion.p>
 
+          <motion.div variants={fadeUp}>
           <button
             className={styles.watchBtn}
             onClick={() => setVideoModalOpen(true)}
@@ -135,7 +192,8 @@ export default function Gallery() {
 
             <span className={styles.watchText}>Watch Experience</span>
           </button>
-        </div>
+          </motion.div>
+        </motion.div>
 
         <div className={styles.heroWave}>
           <svg
@@ -183,29 +241,29 @@ export default function Gallery() {
 
       {/* GRID */}
       <section className={styles.gridSection}>
-        <div className={styles.sectionHeader}>
+        <Reveal className={styles.sectionHeader}>
           <h2 className="center">The Aussie House Collection</h2>
 
           <p>
             A curated showcase of our premium beachside property. Click any
             image to view in immersive theater mode.
           </p>
-        </div>
+        </Reveal>
 
         <div className={styles.grid}>
-          {GALLERY_IMAGES.map((img) => (
+          {GALLERY_IMAGES.map((img, index) => (
+            <Reveal key={img.id} delay={(index % 4) * 0.07}>
             <div
-              key={img.id}
               className={styles.card}
               onClick={() => openModal(img.src)}
             >
               <div className={styles.aspectBox}>
                 <img
-                  src={img.src}
+                  src={img.thumb}
                   alt={img.alt}
-                  loading={img.id <= 8 ? "eager" : "lazy"}
+                  loading={index < 8 ? "eager" : "lazy"}
                   decoding="async"
-                  fetchPriority={img.id <= 8 ? "high" : "auto"}
+                  fetchPriority={index < 8 ? "high" : "auto"}
                   width={600}
                   height={600}
                   className={styles.image}
@@ -214,17 +272,23 @@ export default function Gallery() {
 
               <div className={styles.hoverOverlay}>View</div>
             </div>
+            </Reveal>
           ))}
         </div>
       </section>
 
       {/* IMAGE MODAL */}
+      <AnimatePresence>
       {zoomedSrc && (
-        <div
+        <motion.div
+          key="image-modal"
           className={styles.modal}
           onClick={closeModal}
           role="dialog"
           aria-modal="true"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: { duration: 0.35, ease: EASE_OUT } }}
+          exit={{ opacity: 0, transition: { duration: 0.25 } }}
         >
           <div className={styles.counterBadge}>{currentCount}</div>
 
@@ -248,19 +312,37 @@ export default function Gallery() {
             ‹
           </button>
 
-          <div
+          <motion.div
             className={styles.modalFrame}
             onClick={(e) => e.stopPropagation()}
+            initial={{ opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: 1, transition: { duration: 0.4, ease: EASE_OUT } }}
+            exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.2 } }}
           >
-            <img
-              key={zoomedSrc}
-              src={zoomedSrc}
-              alt="Gallery Image"
-              className={styles.modalImage}
-              loading="eager"
-              decoding="async"
-            />
-          </div>
+            <AnimatePresence mode="popLayout" initial={false} custom={direction}>
+              <motion.img
+                key={zoomedSrc}
+                src={zoomedSrc}
+                alt="Gallery Image"
+                className={styles.modalImage}
+                loading="eager"
+                decoding="async"
+                draggable={false}
+                custom={direction}
+                variants={lightboxSlide}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                drag="x"
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.5}
+                onDragEnd={(_, { offset, velocity }) => {
+                  if (offset.x < -SWIPE_DISTANCE || velocity.x < -SWIPE_VELOCITY) nextImage();
+                  else if (offset.x > SWIPE_DISTANCE || velocity.x > SWIPE_VELOCITY) prevImage();
+                }}
+              />
+            </AnimatePresence>
+          </motion.div>
 
           <button
             className={`${styles.navBtn} ${styles.nextBtn}`}
@@ -272,16 +354,22 @@ export default function Gallery() {
           >
             ›
           </button>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* VIDEO MODAL */}
+      <AnimatePresence>
       {videoModalOpen && (
-        <div
+        <motion.div
+          key="video-modal"
           className={styles.modal}
           onClick={() => setVideoModalOpen(false)}
           role="dialog"
           aria-modal="true"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: { duration: 0.35, ease: EASE_OUT } }}
+          exit={{ opacity: 0, transition: { duration: 0.25 } }}
         >
           <button
             className={styles.closeBtn}
@@ -292,9 +380,12 @@ export default function Gallery() {
             <span>Close</span>
           </button>
 
-          <div
+          <motion.div
             className={styles.videoModalFrame}
             onClick={(e) => e.stopPropagation()}
+            initial={{ opacity: 0, scale: 0.92, y: 24 }}
+            animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: 0.45, ease: EASE_OUT } }}
+            exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.2 } }}
           >
             <video
               controls
@@ -307,9 +398,10 @@ export default function Gallery() {
                 type="video/mp4"
               />
             </video>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </Layout>
   );
 }

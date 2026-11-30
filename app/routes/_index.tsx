@@ -8,6 +8,15 @@ import shoreTemple from "../assets/imgs/shore-temple.jpeg";
 
 import * as Lucide from "lucide-react";
 import { FaInstagram , FaFacebook } from "react-icons/fa";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  EASE_OUT,
+  Reveal,
+  RevealGroup,
+  RevealItem,
+  fadeUp,
+} from "../components/Motion/Motion";
+import { FEATURED_IMAGES } from "../data/featuredImages";
 const {
   MapPin,
   Sun,
@@ -19,20 +28,48 @@ const {
   Droplet,
   SquareParking,
   BrushCleaning,
-  Building2,
-  Home,
-  Plane,
-  Key,
   Star,
-  Compass
+  ArrowRight,
+  Compass,
+  Waves,
+  Plane,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
 } = Lucide;
 
-// Carousel images from the property gallery
-const CAROUSEL_IMAGES = [22, 19, 25, 30, 35, 40, 45, 50, 55].map((num) => ({
-  id: num,
-  src: `/assets/imgs/gallery/originalImage/house-${num}.webp`,
-  alt: `The Aussie House Mahabalipuram — Property view ${num}`,
-}));
+// Carousel: the featured property photos
+const CAROUSEL_IMAGES = FEATURED_IMAGES;
+const AUTOPLAY_MS = 5500;
+
+/* Circular distance between two slide indexes */
+const slideDistance = (a: number, b: number, total: number) => {
+  const d = Math.abs(a - b);
+  return Math.min(d, total - d);
+};
+
+// Online booking partners (logos: Wikimedia Commons, served locally)
+const BOOKING_PARTNERS = [
+  {
+    name: "Agoda",
+    theme: "agoda",
+    href: "https://www.agoda.com/the-aussie-house/hotel/mamallapuram-in.html",
+    logo: "/assets/imgs/ota/agoda.svg",
+    blurb:
+      "Popular with international travellers. Compare room options and book securely with instant confirmation.",
+    perks: ["Instant confirmation", "Secure payment"],
+  },
+  {
+    name: "MakeMyTrip",
+    theme: "makemytrip",
+    href: "https://www.makemytrip.com/hotels/the_aussie_house-details-mahabalipuram.html",
+    logo: "/assets/imgs/ota/makemytrip.svg",
+    blurb:
+      "India's go-to travel app. Book in a few taps with UPI, cards or wallets and manage your stay on the go.",
+    perks: ["UPI & wallets", "Easy booking"],
+  },
+] as const;
 
 export const meta: MetaFunction = () => {
   return [
@@ -53,9 +90,13 @@ export const meta: MetaFunction = () => {
 export default function Index() {
   // ── Carousel state ──
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isHovering, setIsHovering] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
   const touchStartX = useRef<number | null>(null);
+  const filmstripRef = useRef<HTMLDivElement>(null);
   const totalSlides = CAROUSEL_IMAGES.length;
+  const isPaused = isHovering || !isPlaying;
+  const activeImage = CAROUSEL_IMAGES[currentSlide];
 
   const goToSlide = useCallback(
     (index: number) => {
@@ -73,12 +114,24 @@ export default function Index() {
     [currentSlide, goToSlide],
   );
 
-  // Auto-play
+  // Keep the active thumbnail centred in the filmstrip (scrolls the strip only, never the page)
   useEffect(() => {
-    if (isPaused) return;
-    const timer = setInterval(nextSlide, 4000);
-    return () => clearInterval(timer);
-  }, [nextSlide, isPaused]);
+    const strip = filmstripRef.current;
+    const thumb = strip?.children[currentSlide] as HTMLElement | undefined;
+    if (!strip || !thumb) return;
+    strip.scrollTo({
+      left: thumb.offsetLeft - strip.clientWidth / 2 + thumb.clientWidth / 2,
+      behavior: "smooth",
+    });
+  }, [currentSlide]);
+
+  const handleStageKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === "ArrowRight") nextSlide();
+      if (e.key === "ArrowLeft") prevSlide();
+    },
+    [nextSlide, prevSlide],
+  );
 
   // Touch / swipe handlers
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
@@ -101,8 +154,11 @@ export default function Index() {
     <Layout>
       {/* 1. HERO SECTION WITH SEAMLESS BRANDING */}
       <section className={styles.heroSection}>
-        <video
+        <motion.video
           className={styles.heroVideo}
+          initial={{ scale: 1.12 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 2.4, ease: EASE_OUT }}
           autoPlay
           muted
           loop
@@ -114,24 +170,32 @@ export default function Index() {
             src="/assets/videos/home/originalVideos/heroTeaser.mp4"
             type="video/mp4"
           />
-        </video>
+        </motion.video>
 
         {/* HERO CINEMATIC OVERLAY */}
         <div className={styles.heroOverlay} aria-hidden="true" />
 
         <div className="container">
-          <div className={styles.heroContent}>
-            <span>🇦🇺 Warm Australian Coastal Living</span>
+          <motion.div
+            className={styles.heroContent}
+            initial="hidden"
+            animate="show"
+            variants={{
+              hidden: {},
+              show: { transition: { staggerChildren: 0.15, delayChildren: 0.25 } },
+            }}
+          >
+            <motion.span variants={fadeUp}>🇦🇺 Warm Australian Coastal Living</motion.span>
 
-            <h1>The Aussie House Mahabalipuram</h1>
+            <motion.h1 variants={fadeUp}>The Aussie House Mahabalipuram</motion.h1>
 
-            <div className="hero-cta-buttons">
+            <motion.div className="hero-cta-buttons" variants={fadeUp}>
               <a href="#booking-section" className="btn btn-primary">
                 Book Your Beach Stay
               </a>
-            </div>
+            </motion.div>
 
-            <div className={styles.heroSocialLinks}>
+            <motion.div className={styles.heroSocialLinks} variants={fadeUp}>
               <a
                 href="https://www.instagram.com/the.aussie.house?igsh=czdranl6eTRxMWFv"
                 target="_blank"
@@ -148,25 +212,26 @@ export default function Index() {
               >
                 <FaFacebook size={18} />
               </a>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
       {/* 2. WHY CHOOSE US / RESORT HIGHLIGHTS */}
       <section className="section-padding" id="about-highlight">
         <div className="container">
-          <div className={styles.highlightsHeader}>
+          <Reveal className={styles.highlightsHeader}>
             <h2 className="center">Why Choose The Aussie House</h2>
             <p>
               Experience the perfect balance of accessibility, tranquil beach
               living, and authentic Indian ocean charm tailored for
               international and domestic travelers.
             </p>
-          </div>
+          </Reveal>
 
-          <div className="grid-3">
+          <RevealGroup className="grid-3">
             {/* Highlight 1: Location */}
+            <RevealItem fill>
             <div className={`${styles.highlightCard} hover-lift`}>
               <div className={styles.highlightIcon}>
                 <MapPin size={28} />
@@ -177,8 +242,10 @@ export default function Index() {
                 pristine shores and stunning coastal breezes.
               </p>
             </div>
+            </RevealItem>
 
             {/* Highlight 2: Terrace */}
+            <RevealItem fill>
             <div className={`${styles.highlightCard} hover-lift`}>
               <div className={styles.highlightIcon}>
                 <Sun size={28} />
@@ -189,8 +256,10 @@ export default function Index() {
                 peaceful evening sea breeze relaxation.
               </p>
             </div>
+            </RevealItem>
 
             {/* Highlight 3: Rooms */}
+            <RevealItem fill>
             <div className={`${styles.highlightCard} hover-lift`}>
               <div className={styles.highlightIcon}>
                 <Bed size={28} />
@@ -201,8 +270,10 @@ export default function Index() {
                 bedding, modern accents, and premium decor.
               </p>
             </div>
+            </RevealItem>
 
             {/* Highlight 4: WiFi */}
+            <RevealItem fill>
             <div className={`${styles.highlightCard} hover-lift`}>
               <div className={styles.highlightIcon}>
                 <Wifi size={28} />
@@ -213,8 +284,10 @@ export default function Index() {
                 ideal for leisure, streaming, or remote work.
               </p>
             </div>
+            </RevealItem>
 
             {/* Highlight 5: Hospitality */}
+            <RevealItem fill>
             <div className={`${styles.highlightCard} hover-lift`}>
               <div className={styles.highlightIcon}>
                 <Handshake size={28} />
@@ -225,8 +298,10 @@ export default function Index() {
                 service expertise ensuring complete comfort.
               </p>
             </div>
+            </RevealItem>
 
             {/* Highlight 6: Audience */}
+            <RevealItem fill>
             <div className={`${styles.highlightCard} hover-lift`}>
               <div className={styles.highlightIcon}>
                 <Users size={28} />
@@ -237,7 +312,8 @@ export default function Index() {
                 nomads, solo wanderers, and heritage seekers.
               </p>
             </div>
-          </div>
+            </RevealItem>
+          </RevealGroup>
         </div>
       </section>
 
@@ -245,15 +321,17 @@ export default function Index() {
       <section className={`section-padding ${styles.accomSection}`}>
         <div className="container">
           <div className="grid-2">
+            <Reveal preset="left">
             <div
               className={`${styles.accomImageWrapper} ${styles.surfingRibbon}`}
             >
               <img
-                src="/assets/imgs/gallery/originalImage/house-19.webp"
-                alt="Luxury Rooms at The Aussie House Resort Mahabalipuram"
+                src="/assets/imgs/gallery/featured/room-plum-retreat.webp"
+                alt="Plum Retreat room at The Aussie House Mahabalipuram, with green fluted wall frames, a backlit egg mirror and white linen"
               />
             </div>
-            <div className={styles.accomContent}>
+            </Reveal>
+            <Reveal preset="right" className={styles.accomContent}>
               <span>✨ Refined Comfort & Value</span>
               <h2>Luxury & Affordable Accommodations</h2>
               <p>
@@ -269,16 +347,31 @@ export default function Index() {
                 delivers the exact balance of premium comfort, prime location,
                 and hospitality that feels like home.
               </p>
-              <ul className={styles.featuresList}>
-                <li>Aussie Coastal Vibe</li>
-                <li>Pristine Interiors</li>
-                <li>Cozy Beach House Decor</li>
-                <li>Soundproof Rooms</li>
-              </ul>
+              <motion.ul
+                className={styles.featuresList}
+                initial="hidden"
+                whileInView="show"
+                viewport={{ once: true, amount: 0.5 }}
+                variants={{
+                  hidden: {},
+                  show: { transition: { staggerChildren: 0.1, delayChildren: 0.3 } },
+                }}
+              >
+                {[
+                  "Aussie Coastal Vibe",
+                  "Pristine Interiors",
+                  "Cozy Beach House Decor",
+                  "Soundproof Rooms",
+                ].map((feature) => (
+                  <motion.li key={feature} variants={fadeUp}>
+                    {feature}
+                  </motion.li>
+                ))}
+              </motion.ul>
               <a href="#booking-section" className="btn btn-primary">
                 View Availability
               </a>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -286,15 +379,42 @@ export default function Index() {
       {/* 4. RESORT AMENITIES SECTION */}
       <section className={`section-padding ${styles.amenitiesSection}`}>
         <div className="container">
-          <div className={styles.highlightsHeader}>
+          <Reveal className={styles.highlightsHeader}>
             <h2 className="center">Resort Amenities</h2>
             <p>
               Everything you need for a comfortable beachside holiday,
               workation, or family gathering.
             </p>
-          </div>
+          </Reveal>
 
-          <div className="grid-4">
+          <RevealGroup className="grid-3">
+            <RevealItem fill>
+            <div className={`${styles.amenityCard} hover-lift`}>
+              <div className={styles.amenityIcon}>
+                <Waves size={32} />
+              </div>
+              <h4>Swimming Pool</h4>
+              <p>
+                Indoor pool with cascade fountains, perfect for a refreshing
+                dip any time of day.
+              </p>
+            </div>
+            </RevealItem>
+
+            <RevealItem fill>
+            <div className={`${styles.amenityCard} hover-lift`}>
+              <div className={styles.amenityIcon}>
+                <Plane size={32} />
+              </div>
+              <h4>Airport Pick & Drop</h4>
+              <p>
+                Hassle-free transfers to and from Chennai Airport, arranged on
+                request.
+              </p>
+            </div>
+            </RevealItem>
+
+            <RevealItem fill>
             <div className={`${styles.amenityCard} hover-lift`}>
               <div className={styles.amenityIcon}>
                 <Snowflake size={32} />
@@ -305,7 +425,9 @@ export default function Index() {
                 on the beach.
               </p>
             </div>
+            </RevealItem>
 
+            <RevealItem fill>
             <div className={`${styles.amenityCard} hover-lift`}>
               <div className={styles.amenityIcon}>
                 <Droplet size={32} />
@@ -315,18 +437,22 @@ export default function Index() {
                 Modern private bathrooms with round-the-clock hot water access.
               </p>
             </div>
+            </RevealItem>
 
+            <RevealItem fill>
             <div className={`${styles.amenityCard} hover-lift`}>
               <div className={styles.amenityIcon}>
                 <SquareParking size={32} />
               </div>
-              <h4>Free SquareParking</h4>
+              <h4>Free Parking</h4>
               <p>
-                Secure, complimentary on-site SquareParking for all our staying
+                Secure, complimentary on-site parking for all our staying
                 guests.
               </p>
             </div>
+            </RevealItem>
 
+            <RevealItem fill>
             <div className={`${styles.amenityCard} hover-lift`}>
               <div className={styles.amenityIcon}>
                 <BrushCleaning size={32} />
@@ -337,7 +463,8 @@ export default function Index() {
                 standards.
               </p>
             </div>
-          </div>
+            </RevealItem>
+          </RevealGroup>
         </div>
       </section>
 
@@ -347,96 +474,50 @@ export default function Index() {
         id="booking-section"
       >
         <div className="container">
-          <div className={styles.highlightsHeader}>
+          <Reveal className={styles.highlightsHeader}>
             <h2 className="center">Book Your Coastal Getaway</h2>
             <p style={{ color: "rgba(255, 255, 255, 0.9)" }}>
               We partner with the world's leading booking platforms to make your
               reservation secure, simple, and transparent. Click below to book
               directly on your platform of choice:
             </p>
-          </div>
+          </Reveal>
 
-          <div className={styles.bookingGrid}>
-            {/* Booking.com */}
-            <div className={styles.otaCard + " " + styles.bookingDotCom}>
-              <div className={styles.otaLogoIcon}>
-                <Building2 size={32} />
-              </div>
-              <h3>Booking.com</h3>
-              <p>
-                Highly rated beachside homestay. Guaranteed best rates and
-                instant confirmation.
-              </p>
-              <a
-                href="https://www.booking.com/hotel/in/the-aussie-house.lv.html"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-sm"
-              >
-                Book on Booking
-              </a>
-            </div>
-
-            {/* Airbnb */}
-            <div className={styles.otaCard + " " + styles.airbnb}>
-              <div className={styles.otaLogoIcon}>
-                <Home size={32} />
-              </div>
-              <h3>Airbnb</h3>
-              <p>
-                Superb host experience. Book cozy Australian-themed private
-                rooms with home-like comfort.
-              </p>
-              <a
-                href="https://www.airbnb.co.in/rooms/1692147470795717207?guests=1&adults=1&s=67&unique_share_id=0f2b296d-8149-4d21-8e7e-586ad63203cf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-sm"
-              >
-                Book on Airbnb
-              </a>
-            </div>
-
-            {/* Goibibo */}
-            <div className={styles.otaCard + " " + styles.goibibo}>
-              <div className={styles.otaLogoIcon}>
-                <Plane size={32} />
-              </div>
-              <h3>Goibibo</h3>
-              <p>
-                Great deals, local wallets, and trusted Indian hotel reviews.
-                Plan your family trip easily.
-              </p>
-              <a
-                href="https://www.goibibo.com/hotels/hotel-details/?checkin=20260529&checkout=20260530&roomString=1-2-0&searchText=The%20Aussie%20House&locusId=CTXMB&locusType=city&cityCode=CTXMB&cc=IN&_uCurrency=INR&vcid=3838050502826668196&giHotelId=202605182044522572&mmtId=202605182044522572&sType=city#amenities"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-sm"
-              >
-                Book on Goibibo
-              </a>
-            </div>
-
-            {/* FVR Rentals */}
-            <div className={styles.otaCard + " " + styles.fvrRentals}>
-              <div className={styles.otaLogoIcon}>
-                <Key size={32} />
-              </div>
-              <h3>FVR Rentals</h3>
-              <p>
-                Premium rental management integration. Ideal for extended stays
-                and remote work packages.
-              </p>
-              <a
-                href="https://www.fvrentals.com/property/the-aussie-house/BC-16431438"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-sm"
-              >
-                Book on FVR
-              </a>
-            </div>
-          </div>
+          <RevealGroup className={styles.bookingGrid} stagger={0.12}>
+            {BOOKING_PARTNERS.map((partner) => (
+              <RevealItem fill preset="scaleIn" key={partner.name}>
+                <a
+                  href={partner.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${styles.otaCard} ${styles[partner.theme]}`}
+                  aria-label={`Book The Aussie House on ${partner.name} (opens in a new tab)`}
+                >
+                  <div className={styles.otaLogo}>
+                    <img
+                      src={partner.logo}
+                      alt={`${partner.name} logo`}
+                      width={220}
+                      height={72}
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className={styles.otaBody}>
+                    <h3>{partner.name}</h3>
+                    <p>{partner.blurb}</p>
+                    <ul className={styles.otaPerks}>
+                      {partner.perks.map((perk) => (
+                        <li key={perk}>{perk}</li>
+                      ))}
+                    </ul>
+                    <span className={styles.otaCta}>
+                      Book on {partner.name} <ArrowRight size={18} aria-hidden="true" />
+                    </span>
+                  </div>
+                </a>
+              </RevealItem>
+            ))}
+          </RevealGroup>
         </div>
       </section>
 
@@ -444,34 +525,33 @@ export default function Index() {
       <section className={`section-padding ${styles.founderSection}`}>
         <div className="container">
           <div className={styles.founderCard}>
-            <div className={styles.founderImageContainer}>
+            <Reveal preset="scaleIn" className={styles.founderImageContainer}>
               <img
-                src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=400&q=80"
-                alt="Robinson - Founder of The Aussie House Resort Mahabalipuram"
+                src="/assets/imgs/founder/gokul.webp"
+                alt="Gokul - Founder of The Aussie House Resort Mahabalipuram"
               />
-            </div>
-            <div className={styles.founderInfo}>
+            </Reveal>
+            <Reveal preset="right" delay={0.15} className={styles.founderInfo}>
               <span className={styles.founderBadge}>
                 <Star size={14} /> PERSONALIZED GUEST SERVICE
               </span>
-              <h3>Meet Your Host, Robinson</h3>
+              <h3>Meet Your Host, Gokul</h3>
               <div className={styles.founderTitle}>
-                Founder & Hospitality Professional (25+ Years of Service)
+                Founder & Visionary of The Aussie House
               </div>
               <p>
-                We represent a unique fusion of Australian hospitality warmth
-                and coastal Indian charm. Inspired by the relaxed lifestyle of
-                Australia's beachside culture, we've created a sanctuary where
-                comfort meets elegance. I personally supervise every aspect of
-                your stay to ensure a home-like environment where you feel
-                entirely safe and pampered.
+                Born and raised in this historic coastal town, Mr Gokul is a
+                frequent traveller who has flown to many countries. Inspired by
+                his own travel experiences, he transformed an abandoned,
+                infertile plot into a beautiful, serene retreat: this
+                Australian-themed boutique hotel.
               </p>
               <p>
-                My deep knowledge of Mahabalipuram's UNESCO sites, local seafood
-                dining, surfing hubs, and hidden beaches guarantees you get an
-                authentic local experience, not just a hotel stay.
+                A banking professional with a keen passion for hospitality, his
+                vision is simple: budget-friendly accommodation delivered with a
+                high standard of service and true Aussie spirit.
               </p>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -479,17 +559,18 @@ export default function Index() {
       {/* 7. NEARBY ATTRACTIONS (SEO STRATEGY) */}
       <section className="section-padding">
         <div className="container">
-          <div className={styles.highlightsHeader}>
+          <Reveal className={styles.highlightsHeader}>
             <h2 className="center">Explore Mahabalipuram</h2>
             <p>
               Mahabalipuram is one of Tamil Nadu's most cherished coastal
               heritage hubs. Staying with us grants you immediate access to
               famous sights and adventure spots:
             </p>
-          </div>
+          </Reveal>
 
-          <div className="grid-3">
+          <RevealGroup className="grid-3">
             {/* Attraction 1: Shore Temple */}
+            <RevealItem fill>
             <div className={styles.attractionCard}>
               <img
                 src={shoreTemple}
@@ -503,8 +584,10 @@ export default function Index() {
                 </p>
               </div>
             </div>
+            </RevealItem>
 
             {/* Attraction 2: Surfing Spot */}
+            <RevealItem fill>
             <div className={styles.attractionCard}>
               <img
                 src="https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=600&q=80"
@@ -518,8 +601,10 @@ export default function Index() {
                 </p>
               </div>
             </div>
+            </RevealItem>
 
             {/* Attraction 3: Seafood */}
+            <RevealItem fill>
             <div className={styles.attractionCard}>
               <img
                 src={seafoodImg}
@@ -533,91 +618,185 @@ export default function Index() {
                 </p>
               </div>
             </div>
-          </div>
+            </RevealItem>
+          </RevealGroup>
         </div>
       </section>
 
-      {/* 8. PHOTO GALLERY CAROUSEL */}
+      {/* 8. PHOTO GALLERY CAROUSEL — cinematic showcase */}
       <section className={`section-padding ${styles.carouselSection}`}>
         <div className="container">
-          <div className={styles.highlightsHeader}>
+          <Reveal className={styles.carouselHeader}>
+            <span className={styles.carouselEyebrow}>Step Inside</span>
             <h2 className="center">Our Resort Gallery</h2>
             <p>
-              A visual journey through the cozy, high-quality spaces waiting for
-              you.
+              Hand-painted Outback murals, an indoor pool and rooms styled
+              with a little Aussie character, all a short walk from the beach.
             </p>
-          </div>
+          </Reveal>
 
-          {/* Carousel */}
-          <div
-            className={styles.carouselWrapper}
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-          >
-            {/* Prev / Next buttons */}
-            <button
-              className={`${styles.carouselBtn} ${styles.carouselPrev}`}
-              onClick={prevSlide}
-              aria-label="Previous slide"
+          <Reveal preset="scaleIn">
+            <div
+              className={styles.carouselStage}
+              role="region"
+              aria-roledescription="carousel"
+              aria-label="Resort photo gallery"
+              tabIndex={0}
+              onKeyDown={handleStageKeyDown}
+              onMouseEnter={() => setIsHovering(true)}
+              onMouseLeave={() => setIsHovering(false)}
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
             >
-              ‹
-            </button>
-            <button
-              className={`${styles.carouselBtn} ${styles.carouselNext}`}
-              onClick={nextSlide}
-              aria-label="Next slide"
-            >
-              ›
-            </button>
+              {/* Slides: only the current slide and its neighbours are mounted */}
+              <div className={styles.carouselTrack}>
+                {CAROUSEL_IMAGES.map((img, idx) => {
+                  const isActive = idx === currentSlide;
+                  if (slideDistance(idx, currentSlide, totalSlides) > 1) return null;
+                  return (
+                    <motion.div
+                      key={img.slug}
+                      className={`${styles.carouselSlide} ${
+                        isActive ? styles.slideActive : ""
+                      }`}
+                      initial={false}
+                      animate={{ opacity: isActive ? 1 : 0 }}
+                      transition={{ duration: 1, ease: EASE_OUT }}
+                      aria-hidden={!isActive}
+                    >
+                      {img.portrait && (
+                        <img
+                          className={styles.slideBackdrop}
+                          src={img.thumb}
+                          alt=""
+                          aria-hidden="true"
+                          draggable={false}
+                        />
+                      )}
+                      <motion.img
+                        className={img.portrait ? styles.slideContain : styles.slideCover}
+                        src={img.src}
+                        alt={`${img.title}: ${img.caption}`}
+                        draggable={false}
+                        initial={false}
+                        animate={{ scale: isActive ? 1 : 1.06 }}
+                        transition={{
+                          duration: isActive ? 6 : 1,
+                          ease: "easeOut",
+                        }}
+                      />
+                    </motion.div>
+                  );
+                })}
+              </div>
 
-            {/* Slide track */}
-            <div className={styles.carouselTrack}>
-              {CAROUSEL_IMAGES.map((img, idx) => (
-                <div
-                  key={img.id}
-                  className={`${styles.carouselSlide} ${
-                    idx === currentSlide ? styles.slideActive : ""
-                  }`}
-                >
-                  <img
-                    src={img.src}
-                    alt={img.alt}
-                    loading={idx < 3 ? "eager" : "lazy"}
-                    draggable={false}
-                  />
+              <div className={styles.stageShade} aria-hidden="true" />
+
+              {/* Top bar: counter + play/pause */}
+              <div className={styles.stageTopBar}>
+                <div className={styles.carouselCounter} aria-live="polite">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.span
+                      key={currentSlide}
+                      className={styles.counterCurrent}
+                      initial={{ y: 14, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      exit={{ y: -14, opacity: 0 }}
+                      transition={{ duration: 0.3, ease: EASE_OUT }}
+                    >
+                      {String(currentSlide + 1).padStart(2, "0")}
+                    </motion.span>
+                  </AnimatePresence>
+                  <span className={styles.counterTotal}>
+                    / {String(totalSlides).padStart(2, "0")}
+                  </span>
                 </div>
-              ))}
-            </div>
+                <button
+                  type="button"
+                  className={styles.playToggle}
+                  onClick={() => setIsPlaying((p) => !p)}
+                  aria-label={isPlaying ? "Pause slideshow" : "Play slideshow"}
+                >
+                  {isPlaying ? <Pause size={16} /> : <Play size={16} />}
+                </button>
+              </div>
 
-            {/* Counter badge */}
-            <div className={styles.carouselCounter}>
-              {currentSlide + 1} / {totalSlides}
-            </div>
-          </div>
+              {/* Caption + controls */}
+              <div className={styles.stageBottom}>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={activeImage.slug}
+                    className={styles.slideCaption}
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_OUT, delay: 0.15 } }}
+                    exit={{ opacity: 0, y: -10, transition: { duration: 0.2 } }}
+                  >
+                    <span className={styles.slideCategory}>{activeImage.category}</span>
+                    <h3>{activeImage.title}</h3>
+                    <p>{activeImage.caption}</p>
+                  </motion.div>
+                </AnimatePresence>
 
-          {/* Dot indicators */}
-          <div className={styles.carouselDots}>
+                <div className={styles.stageNav}>
+                  <button
+                    type="button"
+                    className={styles.carouselBtn}
+                    onClick={prevSlide}
+                    aria-label="Previous photo"
+                  >
+                    <ChevronLeft size={22} />
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.carouselBtn}
+                    onClick={nextSlide}
+                    aria-label="Next photo"
+                  >
+                    <ChevronRight size={22} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Autoplay progress — its animation end advances the slide */}
+              <div className={styles.progressTrack} aria-hidden="true">
+                <div
+                  key={currentSlide}
+                  className={styles.progressBar}
+                  style={{
+                    animationDuration: `${AUTOPLAY_MS}ms`,
+                    animationPlayState: isPaused ? "paused" : "running",
+                  }}
+                  onAnimationEnd={nextSlide}
+                />
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Thumbnail filmstrip */}
+          <div className={styles.filmstrip} ref={filmstripRef}>
             {CAROUSEL_IMAGES.map((img, idx) => (
               <button
-                key={img.id}
-                className={`${styles.dot} ${
-                  idx === currentSlide ? styles.dotActive : ""
+                key={img.slug}
+                type="button"
+                className={`${styles.thumb} ${
+                  idx === currentSlide ? styles.thumbActive : ""
                 }`}
                 onClick={() => goToSlide(idx)}
-                aria-label={`Go to slide ${idx + 1}`}
-              />
+                aria-label={`Show photo ${idx + 1}: ${img.title}`}
+                aria-current={idx === currentSlide}
+              >
+                <img src={img.thumb} alt="" loading="lazy" decoding="async" draggable={false} />
+              </button>
             ))}
           </div>
 
           {/* Gallery CTA */}
-          <div className={styles.galleryCta}>
+          <Reveal className={styles.galleryCta}>
             <Link to="/gallery" className="btn btn-primary">
               <Compass size={18} />
               View Full Gallery
             </Link>
-          </div>
+          </Reveal>
         </div>
       </section>
     </Layout>
