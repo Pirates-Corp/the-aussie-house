@@ -3,6 +3,14 @@ import type { MetaFunction } from "@remix-run/node";
 import Layout from "../components/Layout/Layout";
 import styles from "./contact.module.scss";
 import * as Lucide from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  EASE_OUT,
+  Reveal,
+  RevealGroup,
+  RevealItem,
+  fadeUp,
+} from "../components/Motion/Motion";
 const { Phone, User, MapPin } = Lucide;
 
 export const meta: MetaFunction = () => {
@@ -49,10 +57,10 @@ export default function Contact() {
     <Layout>
       {/* HERO BANNER */}
       <section className={styles.contactHero}>
-        <div className="container">
-          <h1>Contact Us</h1>
-          <p>Planning your coastal escape? We'd love to help you book your perfect stay.</p>
-        </div>
+        <RevealGroup className="container" onMount stagger={0.15} delay={0.1}>
+          <motion.h1 variants={fadeUp}>Contact Us</motion.h1>
+          <motion.p variants={fadeUp}>Planning your coastal escape? We'd love to help you book your perfect stay.</motion.p>
+        </RevealGroup>
       </section>
 
       {/* CONTACT MAIN SECTION */}
@@ -61,15 +69,26 @@ export default function Contact() {
           <div className={styles.contactGrid}>
             
             {/* COLUMN 1: FORM CARD */}
-            <div className={styles.formCard}>
+            <Reveal preset="left" className={styles.formCard}>
               <h2>Send Us a Message</h2>
               <p>Have questions about rooms, customized travel guidance, or long-term remote stays? Drop us a line below:</p>
               
-              {isSubmitted && (
-                <div className={styles.successMessage}>
-                  ✨ Thank you! Your message was sent successfully. We will get back to you shortly.
-                </div>
-              )}
+              <AnimatePresence>
+                {isSubmitted && (
+                  <motion.div
+                    key="success"
+                    className={styles.successMessage}
+                    role="status"
+                    aria-live="polite"
+                    initial={{ opacity: 0, y: -12, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, transition: { duration: 0.2 } }}
+                    transition={{ duration: 0.45, ease: EASE_OUT }}
+                  >
+                    ✨ Thank you! Your message was sent successfully. We will get back to you shortly.
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               <form onSubmit={handleSubmit}>
                 <div className={styles.inputGroup}>
@@ -140,12 +159,13 @@ export default function Contact() {
                   Send Inquiry
                 </button>
               </form>
-            </div>
+            </Reveal>
 
             {/* COLUMN 2: DIRECT PHONE & DETAIL CARDS */}
-            <div className={styles.infoColumn}>
+            <RevealGroup className={styles.infoColumn} stagger={0.12} delay={0.15}>
               
               {/* Direct Booking Card */}
+              <RevealItem preset="right">
               <div className={styles.infoCard}>
                 <h3><Phone size={18} /> Book Your Stay Today</h3>
                 <p>
@@ -154,25 +174,26 @@ export default function Contact() {
                 </p>
                 <div className={styles.phoneList}>
                   <div className={styles.phoneItem}>
-                    <Phone size={18} /> <a href="tel:+919042444567">+91 90424 44567</a>
-                  </div>
-                  <div className={styles.phoneItem}>
-                    <Phone size={18} /> <a href="tel:+919884556777">+91 98845 56777</a>
+                    <Phone size={18} /> <a href="tel:+919843927123">+91 98439 27123</a>
                   </div>
                 </div>
               </div>
+              </RevealItem>
 
               {/* Host/Founder Card */}
+              <RevealItem preset="right">
               <div className={`${styles.infoCard} ${styles.hostCard}`}>
                 <h3><User size={18} /> Superb Local Host</h3>
                 <p>
-                  <strong>Robinson</strong><br />
-                  Our properties are supervised directly by Robinson, bringing <strong>25+ Years of hospitality expertise</strong> to your stay. 
+                  <strong>Gokul</strong><br />
+                  Our founder Gokul, a <strong>frequent traveller and passionate host</strong>, brings genuine Aussie spirit to your stay. 
                   Reach out for tailored packages, customized local heritage sightseeing, or surfing coaching referrals.
                 </p>
               </div>
+              </RevealItem>
 
               {/* Address Card */}
+              <RevealItem preset="right">
               <div className={styles.infoCard}>
                 <h3><MapPin size={18} /> Resort Location</h3>
                 <p>
@@ -185,14 +206,21 @@ export default function Contact() {
                   providing peaceful sleep while being minutes away from beachfront surfing hubs and Shore Temple monuments.
                 </p>
               </div>
+              </RevealItem>
 
-            </div>
+            </RevealGroup>
           </div>
         </div>
       </section>
 
       {/* MAP DETAIL SECTION */}
-      <section className={styles.contactMap}>
+      <motion.section
+        className={styles.contactMap}
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.9, ease: EASE_OUT }}
+      >
         <iframe 
           title="The Aussie House Location Map detail"
           src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d235.41592943895512!2d80.19659227895094!3d12.622208709934!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e1!3m2!1sen!2sin!4v1783151943011!5m2!1sen!2sin"
@@ -200,7 +228,7 @@ export default function Contact() {
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
         ></iframe>
-      </section>
+      </motion.section>
     </Layout>
   );
 }

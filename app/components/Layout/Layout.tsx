@@ -4,7 +4,39 @@ import styles from "./Layout.module.scss";
 import logoImg from "../../assets/imgs/Logo.png";
 import * as Lucide from "lucide-react";
 import { FaInstagram, FaFacebookF } from "react-icons/fa";
-const { MapPin, Phone, Building2, Home, Plane, Key } = Lucide;
+import { AnimatePresence, motion, type Variants } from "motion/react";
+import {
+  EASE_OUT,
+  MotionProvider,
+  RevealGroup,
+  RevealItem,
+  ScrollProgress,
+} from "../Motion/Motion";
+const { MapPin, Phone } = Lucide;
+
+const drawerVariants: Variants = {
+  closed: {
+    x: "calc(100% + 24px)",
+    transition: { duration: 0.3, ease: [0.4, 0, 1, 1] },
+    transitionEnd: { visibility: "hidden" },
+  },
+  open: {
+    x: 0,
+    visibility: "visible",
+    transition: {
+      type: "spring",
+      stiffness: 320,
+      damping: 34,
+      staggerChildren: 0.06,
+      delayChildren: 0.12,
+    },
+  },
+};
+
+const drawerLinkVariants: Variants = {
+  closed: { opacity: 0, x: 24, transition: { duration: 0.15 } },
+  open: { opacity: 1, x: 0, transition: { duration: 0.4, ease: EASE_OUT } },
+};
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -35,6 +67,8 @@ export default function Layout({ children }: LayoutProps) {
   }, [location]);
 
   return (
+    <MotionProvider>
+    <ScrollProgress />
     <div className={styles.layoutWrapper}>
       {/* HEADER SECTION (STICKY + GLASSMORPHISM) */}
       <header
@@ -127,26 +161,45 @@ export default function Layout({ children }: LayoutProps) {
       </header>
 
       {/* MOBILE PANEL */}
-      <div
-        className={`${styles.mobilePanel} ${
-          isMobileMenuOpen ? styles.show : ""
-        }`}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div
+            key="mobile-scrim"
+            className={styles.mobileScrim}
+            onClick={() => setIsMobileMenuOpen(false)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { duration: 0.3 } }}
+            exit={{ opacity: 0, transition: { duration: 0.2 } }}
+            aria-hidden="true"
+          />
+        )}
+      </AnimatePresence>
+
+      <motion.div
+        className={styles.mobilePanel}
+        variants={drawerVariants}
+        initial={false}
+        animate={isMobileMenuOpen ? "open" : "closed"}
+        aria-hidden={!isMobileMenuOpen}
       >
         <nav className={styles.mobileNav}>
           <ul>
-            <li>
+            <motion.li variants={drawerLinkVariants}>
               <Link to="/">Home</Link>
-            </li>
-            <li>
+            </motion.li>
+            <motion.li variants={drawerLinkVariants}>
               <Link to="/about">About Us</Link>
-            </li>
-            <li>
+            </motion.li>
+            <motion.li variants={drawerLinkVariants}>
               <Link to="/contact">Contact Us</Link>
-            </li>
-            <li>
+            </motion.li>
+            <motion.li variants={drawerLinkVariants}>
               <Link to="/gallery">Gallery</Link>
-            </li>
-            <li className={styles.mobilePanelCta}>
+            </motion.li>
+            <motion.li
+              variants={drawerLinkVariants}
+              className={styles.mobilePanelCta}
+            >
               <a
                 href="https://www.makemytrip.com/hotels/hotel-details/?hotelId=202605182044522572&checkin=date_1&checkout=date_2&country=IN&city=CTXMB&roomStayQualifier=2e0e&openDetail=true&currency=ENG&region=IN&checkAvailability=true&locusId=CTXMB&locusType=city&homestay=true&zcp=33d9c7d80da8"
                 className="btn btn-primary w-full text-center"
@@ -156,10 +209,10 @@ export default function Layout({ children }: LayoutProps) {
               >
                 Book Now
               </a>
-            </li>
+            </motion.li>
           </ul>
         </nav>
-      </div>
+      </motion.div>
 
       {/* MAIN VIEW CONTENT */}
       <main className={styles.mainContent}>{children}</main>
@@ -167,9 +220,9 @@ export default function Layout({ children }: LayoutProps) {
       {/* FOOTER SECTION */}
       <footer className={styles.footer}>
         <div className="container">
-          <div className={styles.footerGrid}>
+          <RevealGroup className={styles.footerGrid} stagger={0.1}>
             {/* COL 1: Resort Story */}
-            <div className={styles.footerCol}>
+            <RevealItem className={styles.footerCol}>
               <div className={styles.footerLogo}>
                 <img
                   src={logoImg}
@@ -208,17 +261,17 @@ export default function Layout({ children }: LayoutProps) {
 
                 {/* Call */}
                 <a
-                  href="tel:+919042444567"
+                  href="tel:+919843927123"
                   aria-label="Call"
                   className={styles.socialIcon}
                 >
                   <Phone size={20} />
                 </a>
               </div>
-            </div>
+            </RevealItem>
 
             {/* COL 2: Quick Links */}
-            <div className={styles.footerCol}>
+            <RevealItem className={styles.footerCol}>
               <h3>Quick Links</h3>
               <ul className={styles.footerLinks}>
                 <li>
@@ -237,10 +290,10 @@ export default function Layout({ children }: LayoutProps) {
                   <a href="#booking-section">Book Room</a>
                 </li>
               </ul>
-            </div>
+            </RevealItem>
 
             {/* COL 3: Address & Phone */}
-            <div className={styles.footerCol}>
+            <RevealItem className={styles.footerCol}>
               <h3>Contact Details</h3>
               <p className={styles.footerContactInfo}>
                 <MapPin size={16} /> <strong>Address:</strong>
@@ -252,66 +305,44 @@ export default function Layout({ children }: LayoutProps) {
               <p className={styles.footerContactInfo}>
                 <Phone size={16} /> <strong>Direct Bookings:</strong>
                 <br />
-                <a href="tel:+919042444567">+91 90424 44567</a>
-                <br />
-                <a href="tel:+919884556777">+91 98845 56777</a>
+                <a href="tel:+919843927123">+91 98439 27123</a>
               </p>
-            </div>
+            </RevealItem>
 
             {/* COL 4: OTA Integrations */}
-            <div className={styles.footerCol}>
+            <RevealItem className={styles.footerCol}>
               <h3>OTA Bookings</h3>
               <div className={styles.otaBadgeGrid}>
                 <a
-                  href="https://www.booking.com/hotel/in/the-aussie-house.lv.html"
+                  href="https://www.agoda.com/the-aussie-house/hotel/mamallapuram-in.html"
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.otaBadge}
+                  aria-label="Book on Agoda (opens in a new tab)"
                 >
-                  <span className={styles.otaIcon}>
-                    <Building2 size={20} />
-                  </span>
-                  Booking.com
+                  <img src="/assets/imgs/ota/agoda.svg" alt="Agoda" width={84} height={43} loading="lazy" />
                 </a>
                 <a
-                  href="https://www.airbnb.co.in/rooms/1692147470795717207"
+                  href="https://www.makemytrip.com/hotels/the_aussie_house-details-mahabalipuram.html"
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.otaBadge}
+                  aria-label="Book on MakeMyTrip (opens in a new tab)"
                 >
-                  <span className={styles.otaIcon}>
-                    <Home size={20} />
-                  </span>
-                  Airbnb
-                </a>
-                <a
-                  href="https://www.goibibo.com/hotels/hotel-details/?checkin=20260529&checkout=20260530&roomString=1-2-0&searchText=The%20Aussie%20House&locusId=CTXMB&locusType=city&cityCode=CTXMB&cc=IN&_uCurrency=INR&vcid=3838050502826668196&giHotelId=202605182044522572&mmtId=202605182044522572&sType=city#amenities"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.otaBadge}
-                >
-                  <span className={styles.otaIcon}>
-                    <Plane size={20} />
-                  </span>
-                  Goibibo
-                </a>
-                <a
-                  href="https://www.fvrentals.com/property/the-aussie-house/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.otaBadge}
-                >
-                  <span className={styles.otaIcon}>
-                    <Key size={20} />
-                  </span>
-                  FVR Rentals
+                  <img src="/assets/imgs/ota/makemytrip.svg" alt="MakeMyTrip" width={135} height={43} loading="lazy" />
                 </a>
               </div>
-            </div>
-          </div>
+            </RevealItem>
+          </RevealGroup>
 
           {/* FOOTER LOCATION MAP */}
-          <div className={styles.footerMapSection}>
+          <motion.div
+            className={styles.footerMapSection}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.7, ease: EASE_OUT }}
+          >
             <div className={styles.footerMapHeader}>
               <MapPin size={18} />
               <span>Find Us In Mahabalipuram</span>
@@ -326,7 +357,7 @@ export default function Layout({ children }: LayoutProps) {
                 referrerPolicy="strict-origin-when-cross-origin"
               />
             </div>
-          </div>
+          </motion.div>
 
           <div className={styles.footerBottom}>
             <p>
@@ -338,21 +369,27 @@ export default function Layout({ children }: LayoutProps) {
       </footer>
 
       {/* MOBILE STICKY FLOATING CTA BAR */}
-      <div className={`${styles.mobileStickyCta} glass-panel`}>
+      <motion.div
+        className={`${styles.mobileStickyCta} glass-panel`}
+        initial={{ y: "110%" }}
+        animate={{ y: 0 }}
+        transition={{ type: "spring", stiffness: 260, damping: 30, delay: 0.8 }}
+      >
         <div className={styles.stickyCtaContainer}>
           <div className={styles.stickyCtaText}>
             <span>Luxury Aussie Beach Stay</span>
             <strong>
-              <a href="tel:+919042444567" className={styles.ctaPhone}>
-                Contact +91 90424 44567
+              <a href="tel:+919843927123" className={styles.ctaPhone}>
+                Contact +91 98439 27123
               </a>
             </strong>
           </div>
-          <a href="tel:+919042444567" className="btn btn-primary btn-sm">
+          <a href="tel:+919843927123" className="btn btn-primary btn-sm">
             Call Now
           </a>
         </div>
-      </div>
+      </motion.div>
     </div>
+    </MotionProvider>
   );
 }

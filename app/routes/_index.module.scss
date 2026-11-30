@@ -247,9 +247,9 @@
     box-shadow: var(--shadow-sm);
   }
 
-  // &.surfingRibbon::before {
-  //   content: '🏄‍♂️ SURFING VIBE';
-  // }
+  &.surfingRibbon::before {
+    content: "Aussie-Themed Rooms";
+  }
 }
 
 .accomContent {
@@ -361,135 +361,151 @@
 
 .bookingGrid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 380px));
+  justify-content: center;
   gap: 2rem;
   margin-top: 3.5rem;
 
-  @media (max-width: 992px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  @media (max-width: 576px) {
-    grid-template-columns: 1fr;
+  @media (max-width: 640px) {
+    grid-template-columns: minmax(0, 420px);
   }
 }
 
+// Booking partner card: white card, official logo on top, brand-coloured CTA
 .otaCard {
-  border-radius: var(--border-radius-md);
-  padding: 2.5rem 1.75rem;
+  --ota-accent: var(--color-clay);
+  --ota-accent-dark: var(--color-teal);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+  color: var(--color-dark);
+  border-radius: var(--border-radius-lg);
+  box-shadow: 0 18px 40px rgba(5, 15, 25, 0.25);
   text-align: center;
+  text-decoration: none;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease;
+
+  // brand accent strip
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 5px;
+    background: var(--ota-accent);
+  }
+
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-8px);
+    box-shadow: 0 28px 60px rgba(5, 15, 25, 0.35);
+
+    .otaLogo img {
+      transform: scale(1.06);
+    }
+    .otaCta {
+      background: var(--ota-accent-dark);
+      gap: 0.85rem;
+    }
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 4px;
+  }
+
+  &.agoda {
+    // Agoda blue, darkened enough for white button text to stay readable (4.5:1)
+    --ota-accent: #2a6fe0;
+    --ota-accent-dark: #1a4fb0;
+  }
+
+  &.makemytrip {
+    --ota-accent: #e31e25;
+    --ota-accent-dark: #27447c;
+  }
+}
+
+.otaLogo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 150px;
+  padding: 2rem 2.5rem 1.25rem;
+  background: linear-gradient(180deg, #f7f9fc 0%, #fff 100%);
+  border-bottom: 1px solid var(--color-border);
+
+  img {
+    max-width: 100%;
+    max-height: 72px;
+    object-fit: contain;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+.otaBody {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  box-shadow: var(--shadow-md);
-  height: 100%;
-  border: 2px solid transparent;
-  transition: var(--transition-smooth);
+  flex: 1;
+  padding: 1.5rem 1.75rem 2rem;
 
   h3 {
-    font-size: 1.5rem;
-    margin: 1.25rem 0 0.75rem;
+    font-size: 1.35rem;
     font-weight: 800;
+    color: var(--color-teal);
+    margin: 0 0 0.6rem;
   }
 
   p {
-    font-size: 0.9rem;
-    line-height: 1.5;
-    margin-bottom: 2rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--color-text, #4a5560);
+    margin: 0 0 1.25rem;
   }
+}
 
-  .otaLogoIcon {
-    font-size: 3rem;
+.otaPerks {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+
+  li {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: var(--color-teal);
+    background: var(--color-sand-light);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding: 0.3rem 0.8rem;
   }
+}
 
-  &.bookingDotCom {
-    background-color: #003580; // Official Booking.com Blue
-    color: var(--color-light);
-    border-color: #004cb8;
-
-    h3 {
-      color: var(--color-light);
-    }
-    p {
-      color: rgba(255, 255, 255, 0.85);
-    }
-    .btn {
-      background-color: var(--color-gold);
-      color: #003580;
-      font-weight: 800;
-    }
-    &:hover {
-      border-color: var(--color-gold);
-      transform: translateY(-5px);
-    }
-  }
-
-  &.airbnb {
-    background-color: #ff5a5f; // Official Airbnb Red/Pink
-    color: var(--color-light);
-    border-color: #ff787c;
-
-    h3 {
-      color: var(--color-light);
-    }
-    p {
-      color: rgba(255, 255, 255, 0.85);
-    }
-    .btn {
-      background-color: var(--color-light);
-      color: #ff5a5f;
-      font-weight: 800;
-    }
-    &:hover {
-      border-color: var(--color-light);
-      transform: translateY(-5px);
-    }
-  }
-
-  &.goibibo {
-    background-color: #2d68c4; // Official Goibibo Blue/Orange
-    color: var(--color-light);
-    border-color: #407cdb;
-
-    h3 {
-      color: var(--color-light);
-    }
-    p {
-      color: rgba(255, 255, 255, 0.85);
-    }
-    .btn {
-      background-color: #ff6e2e;
-      color: var(--color-light);
-      font-weight: 800;
-    } // Orange action
-    &:hover {
-      border-color: #ff6e2e;
-      transform: translateY(-5px);
-    }
-  }
-
-  &.fvrRentals {
-    background-color: #2e7d32; // Organic Green
-    color: var(--color-light);
-    border-color: #388e3c;
-
-    h3 {
-      color: var(--color-light);
-    }
-    p {
-      color: rgba(255, 255, 255, 0.85);
-    }
-    .btn {
-      background-color: var(--color-sand);
-      color: var(--color-dark);
-      font-weight: 800;
-    }
-    &:hover {
-      border-color: var(--color-sand);
-      transform: translateY(-5px);
-    }
-  }
+.otaCta {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 999px;
+  background: var(--ota-accent);
+  color: #fff;
+  font-family: var(--font-headings);
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 0.4px;
+  transition: background 0.3s ease, gap 0.3s ease;
 }
 
 // FOUNDER SPOTLIGHT SECTION
@@ -516,9 +532,8 @@
 
 .founderImageContainer {
   flex-shrink: 0;
-  width: 250px;
-  height: 250px;
-  border-radius: 50%;
+  width: 300px;
+  border-radius: var(--border-radius-lg);
   overflow: hidden;
   border: 6px solid var(--color-clay);
   box-shadow: var(--shadow-md);
@@ -530,16 +545,15 @@
   }
 
   @media (max-width: 576px) {
-    width: 180px;
-    height: 180px;
+    width: 100%;
+    max-width: 280px;
+    margin: 0 auto;
   }
 
   img {
+    display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 15%;
-    transition: transform 0.35s ease;
+    height: auto;
   }
 }
 
@@ -653,46 +667,350 @@
   }
 }
 
-// ─── GALLERY CAROUSEL SECTION ───
+// ─── GALLERY CAROUSEL SECTION (cinematic showcase) ───
 .carouselSection {
-  background-color: var(--color-light);
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 0%, rgba(211, 82, 48, 0.22), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 90% 100%, rgba(224, 169, 109, 0.16), transparent 60%),
+    linear-gradient(180deg, #0b2c39 0%, var(--color-teal) 55%, #0b2c39 100%);
 }
 
-.carouselWrapper {
-  position: relative;
-  width: 100%;
-  max-width: 960px;
-  margin: 0 auto;
-  aspect-ratio: 16 / 10;
-  border-radius: var(--border-radius-lg);
-  overflow: hidden;
-  box-shadow: 0 20px 60px rgba(15, 58, 75, 0.18), 0 4px 16px rgba(0, 0, 0, 0.08);
-  user-select: none;
+.carouselHeader {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 3rem;
 
-  @media (max-width: 768px) {
-    aspect-ratio: 4 / 3;
-    border-radius: var(--border-radius-md);
+  h2 {
+    color: #fff;
+    margin-bottom: 1rem;
+  }
+
+  p {
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 1.05rem;
   }
 }
 
-// Slide track & crossfade
-.carouselTrack {
+.carouselEyebrow {
+  display: inline-block;
+  font-family: var(--font-headings);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--color-sand);
+  margin-bottom: 0.75rem;
+
+  &::before,
+  &::after {
+    content: "";
+    display: inline-block;
+    width: 28px;
+    height: 1px;
+    background: currentColor;
+    vertical-align: middle;
+    margin: 0 0.75rem;
+    opacity: 0.7;
+  }
+}
+
+// Stage
+.carouselStage {
   position: relative;
   width: 100%;
-  height: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #071f29;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+  user-select: none;
+  outline: none;
+
+  &:focus-visible {
+    box-shadow:
+      0 30px 80px rgba(0, 0, 0, 0.45),
+      0 0 0 3px var(--color-sand);
+  }
+
+  @media (max-width: 768px) {
+    aspect-ratio: 4 / 5;
+    border-radius: 14px;
+  }
+}
+
+.carouselTrack {
+  position: absolute;
+  inset: 0;
 }
 
 .carouselSlide {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  opacity: 0; // crossfade + Ken Burns zoom are driven by motion
   z-index: 0;
+  overflow: hidden;
 
   &.slideActive {
-    opacity: 1;
     z-index: 1;
   }
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+}
+
+.slideCover {
+  object-fit: cover;
+}
+
+// Portrait / square shots: shown whole, over a blurred copy of themselves
+.slideContain {
+  object-fit: contain;
+  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.45));
+}
+
+.slideBackdrop {
+  object-fit: cover;
+  filter: blur(36px) saturate(1.3) brightness(0.6);
+  transform: scale(1.2);
+}
+
+.stageShade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, rgba(5, 22, 30, 0.88) 0%, rgba(5, 22, 30, 0.35) 30%, transparent 55%),
+    linear-gradient(180deg, rgba(5, 22, 30, 0.45) 0%, transparent 18%);
+}
+
+// Top bar
+.stageTopBar {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  right: 24px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  @media (max-width: 768px) {
+    top: 14px;
+    left: 16px;
+    right: 16px;
+  }
+}
+
+.carouselCounter {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-family: var(--font-headings);
+  font-weight: 700;
+  color: #fff;
+  overflow: hidden;
+}
+
+.counterCurrent {
+  display: inline-block;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.counterTotal {
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.playToggle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.25s ease, transform 0.25s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: scale(1.06);
+  }
+}
+
+// Caption + nav
+.stageBottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 2rem 2rem 2.25rem;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    padding: 1.25rem 1.25rem 1.5rem;
+  }
+}
+
+.slideCaption {
+  max-width: 560px;
+
+  h3 {
+    color: #fff;
+    font-size: clamp(1.4rem, 2.6vw, 2.2rem);
+    line-height: 1.15;
+    margin: 0.6rem 0 0.4rem;
+  }
+
+  p {
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.98rem;
+    margin: 0;
+  }
+}
+
+.slideCategory {
+  display: inline-block;
+  font-family: var(--font-headings);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--color-dark);
+  background: var(--color-sand);
+  padding: 0.3rem 0.75rem;
+  border-radius: 30px;
+}
+
+.stageNav {
+  display: flex;
+  gap: 0.6rem;
+  flex-shrink: 0;
+
+  @media (max-width: 768px) {
+    justify-content: flex-end;
+  }
+}
+
+.carouselBtn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+
+  &:hover {
+    background: var(--color-clay);
+    border-color: var(--color-clay);
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-sand);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 768px) {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+// Autoplay progress
+.progressTrack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  z-index: 6;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.progressBar {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--color-clay), var(--color-sand));
+  animation-name: carouselProgress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes carouselProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+// Thumbnail filmstrip
+.filmstrip {
+  display: flex;
+  gap: 0.75rem;
+  max-width: 1180px;
+  margin: 1.25rem auto 0;
+  padding: 0.5rem 0.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.thumb {
+  flex: 0 0 auto;
+  width: 112px;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.06);
+  opacity: 0.5;
+  scroll-snap-align: center;
+  transition: opacity 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
 
   img {
     width: 100%;
@@ -700,102 +1018,25 @@
     object-fit: cover;
     display: block;
   }
-}
-
-// Nav arrows
-.carouselBtn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 5;
-  width: 48px;
-  height: 48px;
-  border: none;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: #fff;
-  font-size: 1.8rem;
-  line-height: 1;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-  opacity: 0;
-
-  .carouselWrapper:hover & {
-    opacity: 1;
-  }
 
   &:hover {
-    background: rgba(255, 255, 255, 0.45);
-    transform: translateY(-50%) scale(1.1);
+    opacity: 0.85;
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-sand);
+    outline-offset: 2px;
+  }
+
+  &.thumbActive {
+    opacity: 1;
+    border-color: var(--color-sand);
+    transform: translateY(-3px);
   }
 
   @media (max-width: 768px) {
-    width: 40px;
-    height: 40px;
-    font-size: 1.5rem;
-    opacity: 1; // always visible on mobile
-  }
-}
-
-.carouselPrev {
-  left: 16px;
-}
-
-.carouselNext {
-  right: 16px;
-}
-
-// Counter badge
-.carouselCounter {
-  position: absolute;
-  bottom: 16px;
-  right: 16px;
-  z-index: 5;
-  background: rgba(15, 58, 75, 0.7);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #fff;
-  font-family: var(--font-headings);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 1px;
-  padding: 0.35rem 0.9rem;
-  border-radius: 30px;
-}
-
-// Dots
-.carouselDots {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 1.5rem;
-  flex-wrap: wrap;
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 2px solid var(--color-teal);
-  background: transparent;
-  padding: 0;
-  cursor: pointer;
-  transition: all 0.3s ease;
-
-  &.dotActive {
-    background: var(--color-clay);
-    border-color: var(--color-clay);
-    transform: scale(1.3);
-  }
-
-  &:hover:not(.dotActive) {
-    background: var(--color-sand);
+    width: 84px;
   }
 }
 
