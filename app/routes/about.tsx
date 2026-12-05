@@ -15,7 +15,7 @@ const { Heart, Users, Compass } = Lucide;
 export const meta: MetaFunction = () => {
   return [
     { title: "About Us | The Aussie House Mahabalipuram" },
-    { name: "description", content: "Discover the story of The Aussie House Mahabalipuram. Meet our founder Gokul and discover our unique fusion of Australian beach lifestyle & local Indian heritage." },
+    { name: "description", content: "Discover the story of The Aussie House Mahabalipuram. Meet our founder GokuL and discover our unique fusion of Australian beach lifestyle & local Indian heritage." },
   ];
 };
 
@@ -76,10 +76,10 @@ export default function About() {
               <Reveal preset="scaleIn" delay={0.15} className={styles.founderImageCol}>
                 <img 
                   src="/assets/imgs/founder/gokul.webp" 
-                  alt="Gokul, Founder of The Aussie House" 
+                  alt="GokuL, Founder of The Aussie House" 
                   className={styles.founderDetailImg}
                 />
-                <h3 className={styles.founderName}>Gokul</h3>
+                <h3 className={styles.founderName}>GokuL</h3>
                 <span className={styles.founderRole}>Founder & Visionary</span>
               </Reveal>
               
@@ -87,7 +87,7 @@ export default function About() {
                 <span>✈️ Traveller, Banker & Hospitality Enthusiast</span>
                 <h3>The Vision Behind The Aussie House</h3>
                 <p>
-                  Mr Gokul is a charming person and the rationale behind this whole concept. He was born and raised in this
+                  Mr GokuL is a charming person and the rationale behind this whole concept. He was born and raised in this
                   beautiful, historic coastal tourist town. A frequent traveller who has flown to various countries, he got the
                   idea for The Aussie House from his own travel experiences.
                 </p>
@@ -102,7 +102,7 @@ export default function About() {
                   adds value to the town, alongside its historical monuments and statues.
                 </p>
                 <div className={styles.signature}>
-                  Gokul
+                  GokuL
                   <span>Founder, The Aussie House Resort</span>
                 </div>
               </Reveal>

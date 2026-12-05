@@ -528,19 +528,19 @@ export default function Index() {
             <Reveal preset="scaleIn" className={styles.founderImageContainer}>
               <img
                 src="/assets/imgs/founder/gokul.webp"
-                alt="Gokul - Founder of The Aussie House Resort Mahabalipuram"
+                alt="GokuL - Founder of The Aussie House Resort Mahabalipuram"
               />
             </Reveal>
             <Reveal preset="right" delay={0.15} className={styles.founderInfo}>
               <span className={styles.founderBadge}>
                 <Star size={14} /> PERSONALIZED GUEST SERVICE
               </span>
-              <h3>Meet Your Host, Gokul</h3>
+              <h3>Meet Your Host, GokuL</h3>
               <div className={styles.founderTitle}>
                 Founder & Visionary of The Aussie House
               </div>
               <p>
-                Born and raised in this historic coastal town, Mr Gokul is a
+                Born and raised in this historic coastal town, Mr GokuL is a
                 frequent traveller who has flown to many countries. Inspired by
                 his own travel experiences, he transformed an abandoned,
                 infertile plot into a beautiful, serene retreat: this

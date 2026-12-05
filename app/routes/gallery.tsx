@@ -25,15 +25,8 @@ interface GalleryImage {
   alt: string;
 }
 
-/*
-  Removed images:
-  1,2,3,4,5,7,11,12,13,14,15,16,36,40,42,46
-*/
-
 const AVAILABLE_IMAGES = [
-  8, 6, 9, 10, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32,
-  33, 34, 35, 37, 38, 39, 41, 43, 44, 45, 47, 48, 49, 50, 51, 52, 53, 54, 55,
-  56, 57,
+  1, 2, 4, 8, 9, 10, 23, 24, 31, 37, 39, 40, 45, 48, 50, 52, 56, 57,
 ];
 
 // Featured photos first, then the original property set
@@ -297,6 +290,9 @@ export default function Gallery() {
                   width={600}
                   height={600}
                   className={styles.image}
+                  onError={(event) => {
+                    event.currentTarget.closest(`.${styles.card}`)?.remove();
+                  }}
                 />
               </div>
 

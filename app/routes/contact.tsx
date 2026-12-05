@@ -185,8 +185,8 @@ export default function Contact() {
               <div className={`${styles.infoCard} ${styles.hostCard}`}>
                 <h3><User size={18} /> Superb Local Host</h3>
                 <p>
-                  <strong>Gokul</strong><br />
-                  Our founder Gokul, a <strong>frequent traveller and passionate host</strong>, brings genuine Aussie spirit to your stay. 
+                  <strong>GokuL</strong><br />
+                  Our founder GokuL, a <strong>frequent traveller and passionate host</strong>, brings genuine Aussie spirit to your stay.
                   Reach out for tailored packages, customized local heritage sightseeing, or surfing coaching referrals.
                 </p>
               </div>
